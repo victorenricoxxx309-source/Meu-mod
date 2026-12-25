@@ -1,0 +1,28 @@
+name: Compilar mod
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extrair o projeto
+        run: unzip -q eternal-anvil-forging-system.zip -d projeto
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: Compilar
+        working-directory: projeto/mod
+        run: gradle build --no-daemon -Dorg.gradle.jvmargs=-Xmx3g
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eternal-anvil-jar
+          path: projeto/mod/build/libs/*.jar
+          if-no-files-found: error
